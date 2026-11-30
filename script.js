@@ -205,14 +205,15 @@ function typesHtml(p) {
 
 function cardHtml(p) {
   const isFav = favorites.has(p.id);
+  const nome = capitalize(p.name);
   return `
     <li class="poke-card" data-id="${p.id}">
-      <button type="button" class="fav-icon ${isFav ? 'on' : ''}" data-fav="${p.id}" aria-label="Favoritar ${capitalize(p.name)}">${isFav ? '★' : '☆'}</button>
-      <button type="button" class="card-open">
-        <img src="${artworkUrl(p)}" alt="${capitalize(p.name)}">
-        <div class="dex-no">#${String(p.id).padStart(3, '0')}</div>
-        <h2 class="poke-name">${capitalize(p.name)}</h2>
-        ${typesHtml(p)}
+      <button type="button" class="fav-icon ${isFav ? 'on' : ''}" data-fav="${p.id}" aria-pressed="${isFav}" aria-label="Favoritar ${nome}">${isFav ? '★' : '☆'}</button>
+      <button type="button" class="card-open" aria-label="Ver detalhes de ${nome}">
+        <img src="${artworkUrl(p)}" alt="" loading="lazy">
+        <span class="dex-no">Nº ${String(p.id).padStart(4, '0')}</span>
+        <span class="poke-name">${nome}</span>
+        <span class="card-tipos">${typesHtml(p)}</span>
       </button>
     </li>`;
 }
