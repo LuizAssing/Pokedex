@@ -911,6 +911,15 @@ if (btnCarregarMais) {
     });
   }
 
+
+  const filtroGeracaoSelect = document.getElementById('filtroGeracao');
+  if (filtroGeracaoSelect) {
+    filtroGeracaoSelect.addEventListener('change', () => {
+      limiteBusca = POKEMONS_PER_PAGE;
+      renderList();
+    });
+  }
+
   // Mantém o treinador logado ao recarregar a página (F5)
   async function restaurarSessao() {
     if (!db) return;
