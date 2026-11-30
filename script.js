@@ -83,8 +83,12 @@ const geracaoIdsCache = {};
 
 async function carregarIdsDaGeracao(geracao) {
   if (geracaoIdsCache[geracao]) return geracaoIdsCache[geracao];
-  const response = await fetch(`${API_BASE_URL}/generation/${geracao
-                                                             
+  const response = await fetch(`${API_BASE_URL}/generation/${geracao}`);
+  if (!response.ok) throw new Error('Falha ao buscar a geração');
+  const data = await response.json();
+  geracaoIdsCache[geracao] = new Set(data.pokemon_species.map(item => idDaUrl(item.url)));
+  return geracaoIdsCache[geracao];
+}
 async function fetchPokemonBatch(offset = 0, limit = POKEMONS_PER_PAGE) {
   if (isLoading) return [];
   isLoading = true;
@@ -133,7 +137,7 @@ const STAT_BARS = [
 const STORAGE_FAVORITES_KEY = 'pokedex_favoritos_v1';
 // Cada treinador tem sua própria chave (a chave base + o id do usuário no Supabase)
 let favoritesKey = STORAGE_FAVORITES_KEY;
-// Recupera os favoritos salvos no navegador (ou inicia com Pikachu #25 se for a primeira vez)
+// Recupera os favoritos salvos no navegador (começa vazio na primeira visita)
 function loadFavorites() {
   try {
     const salvo = localStorage.getItem(favoritesKey);
@@ -144,7 +148,7 @@ function loadFavorites() {
   } catch (erro) {
     console.error('Erro ao ler favoritos do localStorage:', erro);
   }
-  return new Set([25]);
+  return new Set();
 }
 function saveFavorites() {
   try {
@@ -229,17 +233,22 @@ function cardHtml(p) {
 function lerFiltros() {
   const searchInput = document.getElementById('buscaPokemon');
   const typeSelect = document.getElementById('filtroTipo');
-  const termo = searchInput ? searchInput.value.trim().toLowerCase().replace(/^#/, '') : '';
+  const geracaoSelect = document.getElementById('filtroGeracao');
+  // aceita "pikachu", "25", "#25", "nº 25" e "mr mime" (na API o nome é "mr-mime")
+  const termo = searchInput
+    ? searchInput.value.trim().toLowerCase().replace(/^(#|nº|n°)\s*/, '').replace(/\s+/g, '-')
+    : '';
   const tipo = typeSelect ? typeSelect.value : '';
-  return { termo, tipo };
+  const geracao = geracaoSelect ? geracaoSelect.value : '';
+  return { termo, tipo, geracao };
 }
 
-// Mesma regra de antes: bate pelo nome ou pelo número (com ou sem zeros à esquerda)
+// Bate pelo nome ou pelo número (com ou sem zeros à esquerda, ex.: 25 ou 0025)
 function combinaComTermo(p, termo) {
   if (!termo) return true;
   return p.name.toLowerCase().includes(termo) ||
     String(p.id).includes(termo) ||
-    String(p.id).padStart(3, '0').includes(termo);
+    String(p.id).padStart(4, '0').includes(termo);
 }
 
 // Procura na Pokédex inteira (índice completo da API), não só no que já foi carregado
@@ -302,7 +311,7 @@ function desenharCards(lista) {
 }
 
 async function renderList() {
-    const { termo, tipo, geracao } = lerFiltros();
+  const { termo, tipo, geracao } = lerFiltros();
   const filtrando = Boolean(termo || tipo || geracao);
   if (!filtrando) {
     buscaToken++;
@@ -639,8 +648,8 @@ const btnCarregarMais = document.getElementById('btnCarregarMais');
 if (btnCarregarMais) {
   btnCarregarMais.addEventListener('click', async () => {
     if (isLoading) return;
-    const { termo, tipo } = lerFiltros();
-    const filtrando = Boolean(termo || tipo);
+    const { termo, tipo, geracao } = lerFiltros();
+    const filtrando = Boolean(termo || tipo || geracao);
     if (!filtrando && !hasMorePokemons) return;
 
     btnCarregarMais.disabled = true;

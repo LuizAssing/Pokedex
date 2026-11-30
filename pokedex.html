@@ -24,18 +24,18 @@
           </button>
         </div>
 
-          <h1 id="loginTitle">Entrar</h1>
+        <h1 id="loginTitle">Entrar</h1>
         <p class="sub" id="loginSub">Seus favoritos ficam salvos na conta e aparecem em qualquer navegador.</p>
 
         <div id="loginFeedback" class="feedback-msg" hidden></div>
         <form id="formAuth">
           <!-- Campo Nome (aparece só na aba Criar Conta) -->
           <div id="campoNomeWrap" hidden>
-              <label for="loginNome">Nome de treinador</label>
+            <label for="loginNome">Nome de treinador</label>
             <input type="text" id="loginNome" placeholder="Como você quer ser chamado">
             <label class="termos">
               <input type="checkbox" id="aceiteTermos">
-              Li e aceito os termos de uso
+              Aceito os termos de uso
             </label>
           </div>
           <label for="loginEmail">E-mail</label>
@@ -71,7 +71,7 @@
 
       <div class="nav-right">
         <div class="avatar"></div>
-        <span class="user-greet">Olá, Ash</span>
+        <span class="user-greet"></span>
         <button type="button" class="btn-ghost" data-nav="login">
           Sair
         </button>
@@ -89,7 +89,7 @@
       <div class="searchbar">
         <label for="buscaPokemon" class="sr-only">Buscar por nome ou número</label>
         <input type="text" id="buscaPokemon" placeholder="Buscar por nome ou número...">
-        < id="filtroTipo" class="filter-chip" aria-label="Filtrar por tipo">
+        <select id="filtroTipo" class="filter-chip" aria-label="Filtrar por tipo">
           <option value="">Todos os tipos</option>
           <option value="grass">Grama</option>
           <option value="fire">Fogo</option>
@@ -110,7 +110,7 @@
           <option value="flying">Voador</option>
           <option value="dark">Sombrio</option>
         </select>
-           <select id="filtroGeracao" class="filter-chip" aria-label="Filtrar por geração">
+        <select id="filtroGeracao" class="filter-chip" aria-label="Filtrar por geração">
           <option value="">Todas as gerações</option>
           <option value="1">1ª geração · Kanto (Nº 1–151)</option>
           <option value="2">2ª geração · Johto (Nº 152–251)</option>
@@ -153,7 +153,7 @@
 
       <div class="nav-right">
         <div class="avatar"></div>
-        <span class="user-greet">Olá, Ash</span>
+        <span class="user-greet"></span>
         <button type="button" class="btn-ghost" data-nav="login">
           Sair
         </button>
@@ -161,7 +161,7 @@
     </header>
 
     <main class="page">
-          <div class="detail-topo">
+      <div class="detail-topo">
         <button type="button" class="back" id="backBtn">← Voltar</button>
         <div class="detail-navegacao">
           <button type="button" class="detail-nav-btn" id="detailAnterior">‹ <span id="detailAnteriorNo"></span></button>
@@ -320,7 +320,7 @@
 
       <div class="nav-right">
         <div class="avatar"></div>
-        <span class="user-greet">Olá, Ash</span>
+        <span class="user-greet"></span>
         <button type="button" class="btn-ghost" data-nav="login">
           Sair
         </button>
@@ -329,7 +329,7 @@
 
     <main class="page">
       <h1>Favoritos</h1>
-      <p class="sub">Os Pokémons que você marcou com a estrela.</p>
+      <p class="sub" id="favResumo"></p>
       <ul class="fav-grid" id="favGrid"></ul>
     </main>
   </section>
