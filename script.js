@@ -300,7 +300,7 @@ async function renderList() {
 
   const token = ++buscaToken;
   try {
-    const { resultados, temMais } = await buscarNaPokedexInteira(termo, tipo);
+    const { resultados, temMais } = await buscarNaPokedexInteira(termo, tipo, geracao);
     if (token !== buscaToken) return;
     desenharCards(resultados);
     atualizarBotaoMais(temMais, true);
@@ -315,6 +315,17 @@ async function renderList() {
 
 async function renderFavorites() {
   const grid = document.getElementById('favGrid');
+  const resumo = document.getElementById('favResumo');
+
+  if (favorites.size === 0) {
+    resumo.textContent = 'Nenhum Pokémon salvo ainda.';
+    grid.innerHTML = `
+      <li class="fav-vazio">
+        <p>Clique na estrela ☆ de um Pokémon, na lista ou na página de detalhes, para salvá-lo aqui.</p>
+        <button type="button" class="btn-load-more" data-ir-lista>Ir para a lista</button>
+      </li>`;
+    return;
+  }
 
   try {
     await Promise.all(Array.from(favorites).map(id => fetchPokemonById(id)));
@@ -328,23 +339,27 @@ async function renderFavorites() {
     .sort((a, b) => a.id - b.id);
 
   if (favPokemons.length === 0) {
-    grid.innerHTML = '<li class="sub">Você ainda não favoritou nenhum Pokémon.</li>';
+    resumo.textContent = '';
+    grid.innerHTML = '<li class="sub">Não foi possível carregar seus favoritos. Verifique sua conexão.</li>';
     return;
   }
+
+  resumo.textContent = `${favPokemons.length} ${favPokemons.length === 1 ? 'Pokémon salvo' : 'Pokémons salvos'}, em ordem de número.`;
 
   grid.innerHTML = favPokemons
     .map(p => `
       <li class="fav-list-item" data-id="${p.id}">
-        <img src="${artworkUrl(p)}" alt="${capitalize(p.name)}">
+        <img src="${artworkUrl(p)}" alt="">
         <div class="meta">
-          <div class="dex-no">#${String(p.id).padStart(3, '0')}</div>
+          <span class="dex-no">Nº ${String(p.id).padStart(4, '0')}</span>
           <h2 class="poke-name">${capitalize(p.name)}</h2>
+          <div class="fav-tipos">${typesHtml(p)}</div>
         </div>
+        <span class="fav-total" title="Soma dos status base">${p.stats.reduce((soma, s) => soma + s.base_stat, 0)}<small>total</small></span>
         <button type="button" class="remove-x" data-fav="${p.id}" aria-label="Remover ${capitalize(p.name)} dos favoritos">✕</button>
       </li>`)
     .join('');
 }
-
 // 255 é o maior valor de status base que existe nos jogos (HP da Blissey)
 const MAIOR_STATUS_POSSIVEL = 255;
 const URL_ARTE_OFICIAL = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork';
