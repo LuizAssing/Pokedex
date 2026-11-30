@@ -711,8 +711,8 @@ if (btnCarregarMais) {
       tabEntrar.setAttribute('aria-selected', 'false');
 
       campoNomeWrap.hidden = false;
-      document.getElementById('loginTitle').textContent = 'Crie sua conta';
-      document.getElementById('loginSub').textContent = 'Cadastre-se na nuvem para iniciar sua jornada.';
+       document.getElementById('loginTitle').textContent = 'Criar conta';
+      document.getElementById('loginSub').textContent = 'Informe um nome, seu e-mail e uma senha com no mínimo 8 caracteres.';
       btnAcaoPrincipal.textContent = 'Criar conta';
       btnAlternarModo.innerHTML = 'Já tem conta? <b>Entrar</b>';
     }
