@@ -957,6 +957,63 @@ h2 {
   background: var(--red);
 }
 
+.card-open .dex-no,
+.card-open .poke-name,
+.fav-list-item .dex-no {
+  display: block;
+}
+
+.fav-tipos {
+  margin-top: 6px;
+}
+
+.fav-total {
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.fav-total small {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+.fav-vazio {
+  grid-column: 1 / -1;
+  padding: 32px 24px;
+  text-align: center;
+  border: 2px dashed var(--line-soft);
+  border-radius: 6px;
+}
+
+.fav-vazio p {
+  margin: 0 0 18px;
+  color: var(--ink-mid);
+}
+
+/* ---- RODAPÉ ---- */
+.rodape {
+  padding: 24px 40px 32px;
+  border-top: 2px solid var(--ink);
+  font-size: 12px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.rodape a {
+  color: var(--ink);
+}
+
+@media (max-width: 600px) {
+  .rodape {
+    padding: 20px 16px 28px;
+  }
+}
+
 /* ---- MENSAGENS ---- */
 .feedback-msg {
   padding: 10px 12px;
