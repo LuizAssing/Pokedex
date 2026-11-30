@@ -874,6 +874,10 @@ if (btnCarregarMais) {
 
   // Favoritos: clique no ✕ remove, clique no item abre os detalhes
   document.getElementById('favGrid').addEventListener('click', (e) => {
+    if (e.target.closest('[data-ir-lista]')) {
+      showScreen('lista');
+      return;
+    }
     const removeEl = e.target.closest('[data-fav]');
     if (removeEl) {
       toggleFavorite(Number(removeEl.dataset.fav));
