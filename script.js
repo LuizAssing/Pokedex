@@ -727,10 +727,9 @@ if (btnCarregarMais) {
       tabCriarConta.setAttribute('aria-selected', 'false');
 
       campoNomeWrap.hidden = true;
-      document.getElementById('loginTitle').textContent = 'Olá, treinador';
-      document.getElementById('loginSub').textContent = 'Entre para acessar seus favoritos.';
       document.getElementById('loginTitle').textContent = 'Entrar';
       document.getElementById('loginSub').textContent = 'Seus favoritos ficam salvos na conta e aparecem em qualquer navegador.';
+      btnAcaoPrincipal.textContent = 'Entrar';
       btnAlternarModo.innerHTML = 'Não tem conta? <b>Criar conta</b>';
     } else {
       tabCriarConta.classList.add('on');
@@ -739,7 +738,7 @@ if (btnCarregarMais) {
       tabEntrar.setAttribute('aria-selected', 'false');
 
       campoNomeWrap.hidden = false;
-       document.getElementById('loginTitle').textContent = 'Criar conta';
+      document.getElementById('loginTitle').textContent = 'Criar conta';
       document.getElementById('loginSub').textContent = 'Informe um nome, seu e-mail e uma senha com no mínimo 8 caracteres.';
       btnAcaoPrincipal.textContent = 'Criar conta';
       btnAlternarModo.innerHTML = 'Já tem conta? <b>Entrar</b>';
@@ -784,7 +783,7 @@ if (btnCarregarMais) {
 
     btnAcaoPrincipal.disabled = true;
     const textoOriginal = btnAcaoPrincipal.textContent;
-    btnAcaoPrincipal.textContent = 'Conectando ao banco...';
+    btnAcaoPrincipal.textContent = 'Aguarde...';
 
     try {
       if (modoAuth === 'criar') {
@@ -809,7 +808,7 @@ if (btnCarregarMais) {
         }
 
         await carregarFavoritosDaNuvem(data.user?.id);
-        exibirFeedback('Conta criada com sucesso na nuvem! Entrando...', 'sucesso');
+        exibirFeedback('Conta criada. Entrando...', 'sucesso');
         setTimeout(() => {
           atualizarNomeUsuario(nome);
           showScreen('lista');
@@ -836,7 +835,7 @@ if (btnCarregarMais) {
       }
     } catch (err) {
       console.error('Erro na autenticação:', err);
-      exibirFeedback('Erro de conexão com o banco. Verifique sua internet.');
+      exibirFeedback('Sem conexão com o servidor. Verifique sua internet e tente de novo.');
     } finally {
       btnAcaoPrincipal.disabled = false;
       btnAcaoPrincipal.textContent = textoOriginal;
@@ -848,7 +847,7 @@ if (btnCarregarMais) {
     btn.addEventListener('click', async () => {
       if (db) await db.auth.signOut();
       usarFavoritosDoUsuario(null);
-      atualizarNomeUsuario('Ash');
+      atualizarNomeUsuario('');
       showScreen('login');
     });
   });
