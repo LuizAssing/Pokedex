@@ -77,6 +77,14 @@ async function carregarIdsDoTipo(tipo) {
   typeIdsCache[tipo] = new Set(data.pokemon.map(item => idDaUrl(item.pokemon.url)));
   return typeIdsCache[tipo];
 }
+
+// Ids das espécies de cada geração, vindos de /generation/{n} (ex.: a 1ª geração tem 151)
+const geracaoIdsCache = {};
+
+async function carregarIdsDaGeracao(geracao) {
+  if (geracaoIdsCache[geracao]) return geracaoIdsCache[geracao];
+  const response = await fetch(`${API_BASE_URL}/generation/${geracao
+                                                             
 async function fetchPokemonBatch(offset = 0, limit = POKEMONS_PER_PAGE) {
   if (isLoading) return [];
   isLoading = true;
