@@ -366,7 +366,7 @@ async function renderFavorites() {
     return;
   }
 
-  resumo.textContent = `${favPokemons.length} ${favPokemons.length === 1 ? 'Pokémon salvo' : 'Pokémons salvos'}, em ordem de número.`;
+  resumo.textContent = `${favPokemons.length} ${favPokemons.length === 1 ? 'Pokémon salvo' : 'Pokémons salvos'}`;
 
   grid.innerHTML = favPokemons
     .map(p => `

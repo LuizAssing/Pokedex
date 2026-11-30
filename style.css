@@ -1,21 +1,21 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
 
 :root {
-  --paper: #F3EFE6;
-  --paper-dark: #E7E1D3;
-  --card: #FFFDF8;
-  --ink: #1B1A17;
-  --ink-mid: #4A4740;
-  --ink-soft: #7C776C;
-  --line: #1B1A17;
-  --line-soft: #CFC8B8;
+  --paper: #F4F4F4;
+  --paper-dark: #EDEDED;
+  --card: #FFFFFF;
+  --ink: #212121;
+  --ink-mid: #4A4A4A;
+  --ink-soft: #6B6B6B;
+  --line: #DCDCDC;
+  --line-soft: #E6E6E6;
   --red: #D23B2E;
   --red-dark: #A82B20;
   --gold: #E3A21A;
   --ok: #2F7A45;
 
-  --mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --sans: 'Archivo', system-ui, sans-serif;
+  --mono: 'Nunito', system-ui, sans-serif;
+  --sans: 'Nunito', system-ui, sans-serif;
 }
 
 * {
@@ -29,6 +29,7 @@ body {
   font-family: var(--sans);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
 }
 
 [hidden] {
@@ -72,16 +73,14 @@ button {
   height: 60px;
   background: var(--red);
   color: #fff;
-  border-bottom: 3px solid var(--ink);
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-weight: 900;
+  font-weight: 800;
   font-size: 19px;
-  letter-spacing: 0.04em;
 }
 
 .brand::before {
@@ -114,8 +113,8 @@ button {
 }
 
 .nav-link.on {
-  color: var(--ink);
-  background: var(--paper);
+  color: #fff;
+  box-shadow: inset 0 -3px 0 #fff;
 }
 
 .nav-right {
@@ -129,7 +128,7 @@ button {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--line);
   background: linear-gradient(var(--red) 0 45%, var(--ink) 45% 55%, #fff 55%);
 }
 
@@ -141,7 +140,7 @@ button {
 .btn-ghost {
   padding: 6px 14px;
   border: 2px solid #fff;
-  border-radius: 4px;
+  border-radius: 8px;
   font-size: 13px;
   font-weight: 700;
   color: #fff;
@@ -159,19 +158,16 @@ button {
   align-items: flex-start;
   min-height: 100vh;
   padding: 80px 20px;
-  background:
-    linear-gradient(var(--red) 0 180px, transparent 180px),
-    var(--paper);
+  background: var(--paper);
 }
 
 .login-card {
   width: 100%;
   max-width: 400px;
   background: var(--card);
-  border: 2px solid var(--line);
-  border-radius: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   padding: 32px;
-  box-shadow: 6px 6px 0 var(--ink);
 }
 
 .toggle-pill {
@@ -200,7 +196,7 @@ h1 {
   font-size: 30px;
   line-height: 1.1;
   margin: 0 0 6px;
-  font-weight: 900;
+  font-weight: 800;
   letter-spacing: -0.01em;
 }
 
@@ -212,10 +208,8 @@ h1 {
 
 label {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--ink-mid);
   margin: 18px 0 6px;
 }
@@ -225,7 +219,7 @@ input[type=email],
 input[type=password] {
   width: 100%;
   padding: 11px 12px;
-  border-radius: 4px;
+  border-radius: 8px;
   border: 2px solid var(--line-soft);
   background: #fff;
   font-family: var(--sans);
@@ -261,28 +255,23 @@ input:focus {
 
 .btn {
   padding: 13px;
-  border-radius: 4px;
+  border-radius: 8px;
   font-weight: 700;
   font-size: 15px;
 }
 
 .btn-primary {
   width: 100%;
+  text-align: center;
   margin-top: 24px;
   background: var(--red);
   color: #fff;
-  border: 2px solid var(--ink);
-  box-shadow: 3px 3px 0 var(--ink);
+  border: 1px solid var(--line);
   transition: transform .08s, box-shadow .08s;
 }
 
 .btn-primary:hover:not(:disabled) {
   background: var(--red-dark);
-}
-
-.btn-primary:active:not(:disabled) {
-  transform: translate(3px, 3px);
-  box-shadow: none;
 }
 
 .btn-primary:disabled {
@@ -322,7 +311,7 @@ input:focus {
   gap: 10px;
   margin-bottom: 28px;
   padding-bottom: 28px;
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
 }
 
 .searchbar input {
@@ -332,7 +321,7 @@ input:focus {
 
 .filter-chip {
   padding: 0 14px;
-  border-radius: 4px;
+  border-radius: 8px;
   border: 2px solid var(--line-soft);
   background-color: #fff;
   font-size: 14px;
@@ -377,14 +366,13 @@ select.filter-chip:focus {
 .poke-card {
   position: relative;
   background: var(--card);
-  border: 2px solid var(--line);
-  border-radius: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   transition: transform .12s, box-shadow .12s;
 }
 
 .poke-card:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
 .card-open {
@@ -400,8 +388,8 @@ select.filter-chip:focus {
   padding: 12px;
   object-fit: contain;
   background: var(--paper-dark);
-  border-bottom: 2px solid var(--line);
-  border-radius: 4px 4px 0 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 11px 11px 0 0;
 }
 
 .poke-card .dex-no,
@@ -423,7 +411,7 @@ select.filter-chip:focus {
   line-height: 1;
   color: var(--ink-soft);
   background: var(--card);
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: 50%;
 }
 
@@ -438,9 +426,9 @@ select.filter-chip:focus {
 
 .dex-no {
   font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--red);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
   margin-top: 12px;
 }
 
@@ -453,12 +441,10 @@ select.filter-chip:focus {
 /* ---- TIPOS ---- */
 .type-tag {
   display: inline-block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   padding: 3px 8px;
-  border-radius: 3px;
+  border-radius: 6px;
   margin-right: 4px;
   color: #fff;
   background: #8B8778;
@@ -493,8 +479,8 @@ select.filter-chip:focus {
 .btn-load-more {
   padding: 12px 28px;
   background: var(--card);
-  border: 2px solid var(--ink);
-  border-radius: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
   font-size: 14px;
   font-weight: 700;
   transition: background .1s, color .1s;
@@ -536,14 +522,9 @@ select.filter-chip:focus {
   margin: 0;
   padding: 40px;
   text-align: center;
-  border: 2px solid var(--line);
-  border-radius: 6px;
-  background-color: var(--card);
-  background-image:
-    linear-gradient(var(--paper-dark) 1px, transparent 1px),
-    linear-gradient(90deg, var(--paper-dark) 1px, transparent 1px);
-  background-size: 24px 24px;
-  box-shadow: 6px 6px 0 var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background-color: var(--paper-dark);
 }
 
 .detail-hero img {
@@ -555,9 +536,9 @@ select.filter-chip:focus {
 
 .eyebrow {
   font-family: var(--mono);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--red);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-soft);
 }
 
 #detailName {
@@ -570,8 +551,8 @@ select.filter-chip:focus {
   align-items: center;
   margin: 18px 0 28px;
   padding: 9px 18px;
-  border: 2px solid var(--ink);
-  border-radius: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
   background: var(--card);
   font-size: 14px;
   font-weight: 700;
@@ -588,16 +569,16 @@ select.filter-chip:focus {
   max-width: 460px;
   margin: 0;
   padding: 11px 0;
-  border-bottom: 1px dashed var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
   font-size: 15px;
 }
 
 .info-row:first-of-type {
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid var(--line);
 }
 
 .info-row:last-child {
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
 }
 
 
@@ -612,10 +593,8 @@ select.filter-chip:focus {
 }
 
 h2 {
-  font-size: 13px;
+  font-size: 19px;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   margin: 32px 0 14px;
 }
 
@@ -638,17 +617,14 @@ h2 {
   flex: 1;
   height: 12px;
   background: var(--paper-dark);
-  border: 1.5px solid var(--ink);
-  border-radius: 2px;
+  border-radius: 999px;
   overflow: hidden;
 }
 
 .stat-fill {
   width: 0;
   height: 100%;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 9px, var(--card) 9px 11px),
-    var(--red);
+  background: var(--red);
   transition: width .4s ease-out;
 }
 
@@ -662,27 +638,21 @@ h2 {
 
 /* faixas de cor das barras de status */
 .stat-fill.baixo {
-  background:
-    repeating-linear-gradient(90deg, transparent 0 9px, var(--card) 9px 11px),
-    var(--red);
+  background: var(--red);
 }
 
 .stat-fill.medio {
-  background:
-    repeating-linear-gradient(90deg, transparent 0 9px, var(--card) 9px 11px),
-    var(--gold);
+  background: var(--gold);
 }
 
 .stat-fill.alto {
-  background:
-    repeating-linear-gradient(90deg, transparent 0 9px, var(--card) 9px 11px),
-    var(--ok);
+  background: var(--ok);
 }
 
 .stat-total {
   justify-content: space-between;
   padding-top: 10px;
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid var(--line);
 }
 
 .stat-total .stat-label,
@@ -711,8 +681,8 @@ h2 {
 
 .detail-nav-btn {
   padding: 6px 12px;
-  border: 2px solid var(--ink);
-  border-radius: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
   background: var(--card);
   font-family: var(--mono);
   font-size: 13px;
@@ -757,10 +727,8 @@ h2 {
   padding: 3px 8px;
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border: 2px solid var(--ink);
-  border-radius: 3px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
   background: var(--gold);
 }
 
@@ -776,7 +744,7 @@ h2 {
 
 .eficacia > div {
   padding: 10px 0;
-  border-bottom: 1px dashed var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
 }
 
 .eficacia dt {
@@ -794,7 +762,7 @@ h2 {
 .detail-evolucao {
   margin-top: 48px;
   padding-top: 8px;
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid var(--line);
 }
 
 .evo-lista {
@@ -826,14 +794,13 @@ h2 {
   padding: 10px;
   text-align: center;
   background: var(--card);
-  border: 2px solid var(--line);
-  border-radius: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   transition: transform .12s, box-shadow .12s;
 }
 
 .evo-item:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
 .evo-item.atual {
@@ -910,15 +877,14 @@ h2 {
   gap: 14px;
   padding: 10px 14px 10px 10px;
   background: var(--card);
-  border: 2px solid var(--line);
-  border-radius: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   cursor: pointer;
   transition: transform .12s, box-shadow .12s;
 }
 
 .fav-list-item:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
 .fav-list-item img {
@@ -927,11 +893,12 @@ h2 {
   padding: 6px;
   object-fit: contain;
   background: var(--paper-dark);
-  border-radius: 4px;
+  border-radius: 8px;
 }
 
 .fav-list-item .meta {
   flex: 1;
+  min-width: 0;
 }
 
 .fav-list-item .dex-no {
@@ -949,7 +916,7 @@ h2 {
   place-items: center;
   font-size: 14px;
   color: var(--ink-soft);
-  border-radius: 4px;
+  border-radius: 8px;
 }
 
 .remove-x:hover {
@@ -977,8 +944,6 @@ h2 {
 .fav-total small {
   display: block;
   font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--ink-soft);
 }
 
@@ -987,7 +952,7 @@ h2 {
   padding: 32px 24px;
   text-align: center;
   border: 2px dashed var(--line-soft);
-  border-radius: 6px;
+  border-radius: 12px;
 }
 
 .fav-vazio p {
@@ -998,7 +963,7 @@ h2 {
 /* ---- RODAPÉ ---- */
 .rodape {
   padding: 24px 40px 32px;
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid var(--line);
   font-size: 12px;
   color: var(--ink-soft);
   text-align: center;
@@ -1100,14 +1065,11 @@ h2 {
 
   .login-wrap {
     padding: 40px 16px;
-    background:
-      linear-gradient(var(--red) 0 120px, transparent 120px),
-      var(--paper);
+    background: var(--paper);
   }
 
   .login-card {
     padding: 24px;
-    box-shadow: 4px 4px 0 var(--ink);
   }
 
   .searchbar {
@@ -1134,7 +1096,6 @@ h2 {
 
   .detail-hero {
     padding: 24px;
-    box-shadow: 4px 4px 0 var(--ink);
   }
 
   .stat-label {
