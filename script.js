@@ -662,313 +662,314 @@ if (btnCarregarMais) {
     await renderList();
   });
 }
-  function toggleFavorite(id) {
-    const adicionando = !favorites.has(id);
-    if (adicionando) {
-      favorites.add(id);
-    } else {
-      favorites.delete(id);
+
+function toggleFavorite(id) {
+  const adicionando = !favorites.has(id);
+  if (adicionando) {
+    favorites.add(id);
+  } else {
+    favorites.delete(id);
+  }
+  saveFavorites();
+  sincronizarFavorito(id, adicionando);
+}
+
+async function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.hidden = true;
+  });
+  document.getElementById(name).hidden = false;
+  if (name === 'lista') {
+    if (pokemons.length === 0) {
+      await fetchPokemonBatch(0, POKEMONS_PER_PAGE);
     }
-    saveFavorites();
-    sincronizarFavorito(id, adicionando);
+    renderList();
+  }
+  if (name === 'favoritos') renderFavorites();
+}
+
+// Login e cadastro (Supabase)
+let modoAuth = 'entrar';
+const loginFeedback = document.getElementById('loginFeedback');
+const campoNomeWrap = document.getElementById('campoNomeWrap');
+const inputNome = document.getElementById('loginNome');
+const inputEmail = document.getElementById('loginEmail');
+const inputSenha = document.getElementById('loginSenha');
+const tabEntrar = document.getElementById('tabEntrar');
+const tabCriarConta = document.getElementById('tabCriarConta');
+const btnAcaoPrincipal = document.getElementById('btnEntrar');
+const btnAlternarModo = document.getElementById('btnAlternarModo');
+const aceiteTermos = document.getElementById('aceiteTermos');
+
+// Mensagens do Supabase traduzidas para português
+const ERROS_AUTH = {
+  user_already_exists: 'Este e-mail já está cadastrado!',
+  email_address_invalid: 'E-mail inválido. Verifique o endereço digitado.',
+  weak_password: 'Senha fraca. Use pelo menos 8 caracteres.',
+  over_email_send_rate_limit: 'Muitas tentativas. Aguarde alguns minutos e tente novamente.',
+  over_request_rate_limit: 'Muitas tentativas. Aguarde alguns minutos e tente novamente.'
+};
+
+function traduzirErroAuth(error) {
+  if (error.message === 'User already registered') return ERROS_AUTH.user_already_exists;
+  return ERROS_AUTH[error.code] || 'Não foi possível criar a conta. Tente novamente.';
+}
+
+function exibirFeedback(mensagem, tipo = 'erro') {
+  if (!loginFeedback) return;
+  loginFeedback.textContent = mensagem;
+  loginFeedback.className = `feedback-msg ${tipo}`;
+  loginFeedback.hidden = false;
+}
+
+function limparFeedback() {
+  if (loginFeedback) loginFeedback.hidden = true;
+}
+
+function alternarAba(modo) {
+  modoAuth = modo;
+  limparFeedback();
+
+  if (modo === 'entrar') {
+    tabEntrar.classList.add('on');
+    tabEntrar.setAttribute('aria-selected', 'true');
+    tabCriarConta.classList.remove('on');
+    tabCriarConta.setAttribute('aria-selected', 'false');
+
+    campoNomeWrap.hidden = true;
+    document.getElementById('loginTitle').textContent = 'Entrar';
+    document.getElementById('loginSub').textContent = 'Seus favoritos ficam salvos na conta e aparecem em qualquer navegador.';
+    btnAcaoPrincipal.textContent = 'Entrar';
+    btnAlternarModo.innerHTML = 'Não tem conta? <b>Criar conta</b>';
+  } else {
+    tabCriarConta.classList.add('on');
+    tabCriarConta.setAttribute('aria-selected', 'true');
+    tabEntrar.classList.remove('on');
+    tabEntrar.setAttribute('aria-selected', 'false');
+
+    campoNomeWrap.hidden = false;
+    document.getElementById('loginTitle').textContent = 'Criar conta';
+    document.getElementById('loginSub').textContent = 'Informe um nome, seu e-mail e uma senha com no mínimo 8 caracteres.';
+    btnAcaoPrincipal.textContent = 'Criar conta';
+    btnAlternarModo.innerHTML = 'Já tem conta? <b>Entrar</b>';
+  }
+}
+
+tabEntrar.addEventListener('click', () => alternarAba('entrar'));
+tabCriarConta.addEventListener('click', () => alternarAba('criar'));
+btnAlternarModo.addEventListener('click', () => alternarAba(modoAuth === 'entrar' ? 'criar' : 'entrar'));
+
+function atualizarNomeUsuario(nome) {
+  document.querySelectorAll('.user-greet').forEach(el => {
+    el.textContent = nome ? `Olá, ${nome}` : '';
+  });
+}
+
+// Botão Principal (Entrar ou Criar Conta via Supabase)
+btnAcaoPrincipal.addEventListener('click', async () => {
+  const email = inputEmail.value.trim().toLowerCase();
+  const senha = inputSenha.value.trim();
+  const nome = inputNome.value.trim();
+
+  if (!email || !senha) {
+    exibirFeedback('Preencha o e-mail e a senha.');
+    return;
   }
 
-    async function showScreen(name) {
-      document.querySelectorAll('.screen').forEach(s => {
-        s.hidden = true;
+  if (!inputEmail.checkValidity()) {
+    exibirFeedback('Informe um e-mail válido (ex.: nome@exemplo.com).');
+    return;
+  }
+
+  if (modoAuth === 'criar' && senha.length < 8) {
+    exibirFeedback('A senha deve ter no mínimo 8 caracteres.');
+    return;
+  }
+
+  if (modoAuth === 'criar' && !aceiteTermos.checked) {
+    exibirFeedback('Você precisa aceitar os termos de uso para criar a conta.');
+    return;
+  }
+
+  btnAcaoPrincipal.disabled = true;
+  const textoOriginal = btnAcaoPrincipal.textContent;
+  btnAcaoPrincipal.textContent = 'Aguarde...';
+
+  try {
+    if (modoAuth === 'criar') {
+      if (!nome) {
+        exibirFeedback('Por favor, informe seu nome de treinador.');
+        btnAcaoPrincipal.disabled = false;
+        btnAcaoPrincipal.textContent = textoOriginal;
+        return;
+      }
+
+      const { data, error } = await db.auth.signUp({
+        email: email,
+        password: senha,
+        options: {
+          data: { nome_treinador: nome }
+        }
       });
-      document.getElementById(name).hidden = false;
-      if (name === 'lista') {
-        if (pokemons.length === 0) {
-          await fetchPokemonBatch(0, POKEMONS_PER_PAGE);
-        }
-        renderList();
+
+      if (error) {
+        exibirFeedback(traduzirErroAuth(error));
+        return;
       }
-      if (name === 'favoritos') renderFavorites();
-    }
 
-  // ============ AUTENTICAÇÃO COM SUPABASE ============
-  let modoAuth = 'entrar';
-  const loginFeedback = document.getElementById('loginFeedback');
-  const campoNomeWrap = document.getElementById('campoNomeWrap');
-  const inputNome = document.getElementById('loginNome');
-  const inputEmail = document.getElementById('loginEmail');
-  const inputSenha = document.getElementById('loginSenha');
-  const tabEntrar = document.getElementById('tabEntrar');
-  const tabCriarConta = document.getElementById('tabCriarConta');
-  const btnAcaoPrincipal = document.getElementById('btnEntrar');
-  const btnAlternarModo = document.getElementById('btnAlternarModo');
-  const aceiteTermos = document.getElementById('aceiteTermos');
-
-  // Mensagens do Supabase traduzidas para português
-  const ERROS_AUTH = {
-    user_already_exists: 'Este e-mail já está cadastrado!',
-    email_address_invalid: 'E-mail inválido. Verifique o endereço digitado.',
-    weak_password: 'Senha fraca. Use pelo menos 8 caracteres.',
-    over_email_send_rate_limit: 'Muitas tentativas. Aguarde alguns minutos e tente novamente.',
-    over_request_rate_limit: 'Muitas tentativas. Aguarde alguns minutos e tente novamente.'
-  };
-
-  function traduzirErroAuth(error) {
-    if (error.message === 'User already registered') return ERROS_AUTH.user_already_exists;
-    return ERROS_AUTH[error.code] || 'Não foi possível criar a conta. Tente novamente.';
-  }
-
-  function exibirFeedback(mensagem, tipo = 'erro') {
-    if (!loginFeedback) return;
-    loginFeedback.textContent = mensagem;
-    loginFeedback.className = `feedback-msg ${tipo}`;
-    loginFeedback.hidden = false;
-  }
-
-  function limparFeedback() {
-    if (loginFeedback) loginFeedback.hidden = true;
-  }
-
-  function alternarAba(modo) {
-    modoAuth = modo;
-    limparFeedback();
-
-    if (modo === 'entrar') {
-      tabEntrar.classList.add('on');
-      tabEntrar.setAttribute('aria-selected', 'true');
-      tabCriarConta.classList.remove('on');
-      tabCriarConta.setAttribute('aria-selected', 'false');
-
-      campoNomeWrap.hidden = true;
-      document.getElementById('loginTitle').textContent = 'Entrar';
-      document.getElementById('loginSub').textContent = 'Seus favoritos ficam salvos na conta e aparecem em qualquer navegador.';
-      btnAcaoPrincipal.textContent = 'Entrar';
-      btnAlternarModo.innerHTML = 'Não tem conta? <b>Criar conta</b>';
-    } else {
-      tabCriarConta.classList.add('on');
-      tabCriarConta.setAttribute('aria-selected', 'true');
-      tabEntrar.classList.remove('on');
-      tabEntrar.setAttribute('aria-selected', 'false');
-
-      campoNomeWrap.hidden = false;
-      document.getElementById('loginTitle').textContent = 'Criar conta';
-      document.getElementById('loginSub').textContent = 'Informe um nome, seu e-mail e uma senha com no mínimo 8 caracteres.';
-      btnAcaoPrincipal.textContent = 'Criar conta';
-      btnAlternarModo.innerHTML = 'Já tem conta? <b>Entrar</b>';
-    }
-  }
-
-  tabEntrar.addEventListener('click', () => alternarAba('entrar'));
-  tabCriarConta.addEventListener('click', () => alternarAba('criar'));
-  btnAlternarModo.addEventListener('click', () => alternarAba(modoAuth === 'entrar' ? 'criar' : 'entrar'));
-
-  function atualizarNomeUsuario(nome) {
-    document.querySelectorAll('.user-greet').forEach(el => {
-      el.textContent = nome ? `Olá, ${nome}` : '';
-    });
-  }
-
-  // Botão Principal (Entrar ou Criar Conta via Supabase)
-  btnAcaoPrincipal.addEventListener('click', async () => {
-    const email = inputEmail.value.trim().toLowerCase();
-    const senha = inputSenha.value.trim();
-    const nome = inputNome.value.trim();
-
-    if (!email || !senha) {
-      exibirFeedback('Preencha o e-mail e a senha.');
-      return;
-    }
-
-    if (!inputEmail.checkValidity()) {
-      exibirFeedback('Informe um e-mail válido (ex.: nome@exemplo.com).');
-      return;
-    }
-
-    if (modoAuth === 'criar' && senha.length < 8) {
-      exibirFeedback('A senha deve ter no mínimo 8 caracteres.');
-      return;
-    }
-
-    if (modoAuth === 'criar' && !aceiteTermos.checked) {
-      exibirFeedback('Você precisa aceitar os termos de uso para criar a conta.');
-      return;
-    }
-
-    btnAcaoPrincipal.disabled = true;
-    const textoOriginal = btnAcaoPrincipal.textContent;
-    btnAcaoPrincipal.textContent = 'Aguarde...';
-
-    try {
-      if (modoAuth === 'criar') {
-        if (!nome) {
-          exibirFeedback('Por favor, informe seu nome de treinador.');
-          btnAcaoPrincipal.disabled = false;
-          btnAcaoPrincipal.textContent = textoOriginal;
-          return;
-        }
-
-        const { data, error } = await db.auth.signUp({
-          email: email,
-          password: senha,
-          options: {
-            data: { nome_treinador: nome }
-          }
-        });
-
-        if (error) {
-          exibirFeedback(traduzirErroAuth(error));
-          return;
-        }
-
-        await carregarFavoritosDaNuvem(data.user?.id);
-        exibirFeedback('Conta criada. Entrando...', 'sucesso');
-        setTimeout(() => {
-          atualizarNomeUsuario(nome);
-          showScreen('lista');
-        }, 1000);
-
-      } else {
-        const { data, error } = await db.auth.signInWithPassword({
-          email: email,
-          password: senha
-        });
-
-        if (error) {
-          exibirFeedback('E-mail ou senha incorretos.');
-          return;
-        }
-
-        const nomeTreinador = data.user?.user_metadata?.nome_treinador || email.split('@')[0];
-        await carregarFavoritosDaNuvem(data.user?.id);
-        atualizarNomeUsuario(nomeTreinador);
-        limparFeedback();
-        inputEmail.value = '';
-        inputSenha.value = '';
+      await carregarFavoritosDaNuvem(data.user?.id);
+      exibirFeedback('Conta criada. Entrando...', 'sucesso');
+      setTimeout(() => {
+        atualizarNomeUsuario(nome);
         showScreen('lista');
+      }, 1000);
+
+    } else {
+      const { data, error } = await db.auth.signInWithPassword({
+        email: email,
+        password: senha
+      });
+
+      if (error) {
+        exibirFeedback('E-mail ou senha incorretos.');
+        return;
       }
-    } catch (err) {
-      console.error('Erro na autenticação:', err);
-      exibirFeedback('Sem conexão com o servidor. Verifique sua internet e tente de novo.');
-    } finally {
-      btnAcaoPrincipal.disabled = false;
-      btnAcaoPrincipal.textContent = textoOriginal;
-    }
-  });
 
-  // Botão Sair (desloga do Supabase)
-  document.querySelectorAll('[data-nav="login"]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      if (db) await db.auth.signOut();
-      usarFavoritosDoUsuario(null);
-      atualizarNomeUsuario('');
-      showScreen('login');
-    });
-  });
-
-  // Navegação (navbar / botão voltar)
-  document.querySelectorAll('[data-nav]').forEach(el => {
-    if (el.dataset.nav !== 'login') {
-      el.addEventListener('click', () => showScreen(el.dataset.nav));
-    }
-  });
-
-  document.getElementById('backBtn').addEventListener('click', () => showScreen(telaAnterior));
-
-  // Cards da lista: clique abre detalhes, clique na estrela favorita
-  document.getElementById('cardGrid').addEventListener('click', (e) => {
-    const favEl = e.target.closest('[data-fav]');
-    if (favEl) {
-      toggleFavorite(Number(favEl.dataset.fav));
-      renderList();
-      return;
-    }
-
-    const card = e.target.closest('.poke-card');
-    if (card) {
-      telaAnterior = 'lista';
-      renderDetail(Number(card.dataset.id));
-      showScreen('detalhes');
-    }
-  });
-
-  document.getElementById('detailFavBtn').addEventListener('click', () => {
-    toggleFavorite(currentDetailId);
-    updateFavBtn();
-  });
-
-  
-  // Detalhes: botões anterior / próximo e clique em uma evolução
-  document.getElementById('detailAnterior').addEventListener('click', () => {
-    if (currentDetailId > 1) renderDetail(currentDetailId - 1);
-  });
-
-  document.getElementById('detailProximo').addEventListener('click', () => {
-    renderDetail(currentDetailId + 1);
-  });
-
-  document.getElementById('detailEvolucoes').addEventListener('click', (e) => {
-    const evo = e.target.closest('[data-evo-id]');
-    if (evo) renderDetail(Number(evo.dataset.evoId));
-  });
-
-
-  // Favoritos: clique no ✕ remove, clique no item abre os detalhes
-  document.getElementById('favGrid').addEventListener('click', (e) => {
-    if (e.target.closest('[data-ir-lista]')) {
+      const nomeTreinador = data.user?.user_metadata?.nome_treinador || email.split('@')[0];
+      await carregarFavoritosDaNuvem(data.user?.id);
+      atualizarNomeUsuario(nomeTreinador);
+      limparFeedback();
+      inputEmail.value = '';
+      inputSenha.value = '';
       showScreen('lista');
-      return;
     }
-    const removeEl = e.target.closest('[data-fav]');
-    if (removeEl) {
-      toggleFavorite(Number(removeEl.dataset.fav));
-      renderFavorites();
-      return;
-    }
+  } catch (err) {
+    console.error('Erro na autenticação:', err);
+    exibirFeedback('Sem conexão com o servidor. Verifique sua internet e tente de novo.');
+  } finally {
+    btnAcaoPrincipal.disabled = false;
+    btnAcaoPrincipal.textContent = textoOriginal;
+  }
+});
 
-    const item = e.target.closest('.fav-list-item');
-    if (item) {
-      telaAnterior = 'favoritos';
-      renderDetail(Number(item.dataset.id));
-      showScreen('detalhes');
-    }
+// Botão Sair (desloga do Supabase)
+document.querySelectorAll('[data-nav="login"]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    if (db) await db.auth.signOut();
+    usarFavoritosDoUsuario(null);
+    atualizarNomeUsuario('');
+    showScreen('login');
   });
+});
 
-  // Filtros da lista: busca por texto e seleção de tipo
-  const buscaInput = document.getElementById('buscaPokemon');
-  // Espera o usuário parar de digitar (300 ms) antes de buscar, para não disparar uma busca por letra
-  let esperaDigitacao = null;
-  if (buscaInput) {
-    buscaInput.addEventListener('input', () => {
-      clearTimeout(esperaDigitacao);
-      esperaDigitacao = setTimeout(() => {
-        limiteBusca = POKEMONS_PER_PAGE;
-        renderList();
-      }, 300);
-    });
+// Navegação (navbar / botão voltar)
+document.querySelectorAll('[data-nav]').forEach(el => {
+  if (el.dataset.nav !== 'login') {
+    el.addEventListener('click', () => showScreen(el.dataset.nav));
+  }
+});
+
+document.getElementById('backBtn').addEventListener('click', () => showScreen(telaAnterior));
+
+// Cards da lista: clique abre detalhes, clique na estrela favorita
+document.getElementById('cardGrid').addEventListener('click', (e) => {
+  const favEl = e.target.closest('[data-fav]');
+  if (favEl) {
+    toggleFavorite(Number(favEl.dataset.fav));
+    renderList();
+    return;
   }
 
-  const filtroTipoSelect = document.getElementById('filtroTipo');
-  if (filtroTipoSelect) {
-    filtroTipoSelect.addEventListener('change', () => {
-      limiteBusca = POKEMONS_PER_PAGE;
-      renderList();
-    });
+  const card = e.target.closest('.poke-card');
+  if (card) {
+    telaAnterior = 'lista';
+    renderDetail(Number(card.dataset.id));
+    showScreen('detalhes');
   }
+});
+
+document.getElementById('detailFavBtn').addEventListener('click', () => {
+  toggleFavorite(currentDetailId);
+  updateFavBtn();
+});
 
 
-  const filtroGeracaoSelect = document.getElementById('filtroGeracao');
-  if (filtroGeracaoSelect) {
-    filtroGeracaoSelect.addEventListener('change', () => {
-      limiteBusca = POKEMONS_PER_PAGE;
-      renderList();
-    });
-  }
+// Detalhes: botões anterior / próximo e clique em uma evolução
+document.getElementById('detailAnterior').addEventListener('click', () => {
+  if (currentDetailId > 1) renderDetail(currentDetailId - 1);
+});
 
-  // Mantém o treinador logado ao recarregar a página (F5)
-  async function restaurarSessao() {
-    if (!db) return;
-    const { data } = await db.auth.getSession();
-    const user = data.session?.user;
-    if (!user) return;
-    await carregarFavoritosDaNuvem(user.id);
-    atualizarNomeUsuario(user.user_metadata?.nome_treinador || user.email.split('@')[0]);
+document.getElementById('detailProximo').addEventListener('click', () => {
+  renderDetail(currentDetailId + 1);
+});
+
+document.getElementById('detailEvolucoes').addEventListener('click', (e) => {
+  const evo = e.target.closest('[data-evo-id]');
+  if (evo) renderDetail(Number(evo.dataset.evoId));
+});
+
+
+// Favoritos: clique no ✕ remove, clique no item abre os detalhes
+document.getElementById('favGrid').addEventListener('click', (e) => {
+  if (e.target.closest('[data-ir-lista]')) {
     showScreen('lista');
+    return;
+  }
+  const removeEl = e.target.closest('[data-fav]');
+  if (removeEl) {
+    toggleFavorite(Number(removeEl.dataset.fav));
+    renderFavorites();
+    return;
   }
 
-  restaurarSessao();
+  const item = e.target.closest('.fav-list-item');
+  if (item) {
+    telaAnterior = 'favoritos';
+    renderDetail(Number(item.dataset.id));
+    showScreen('detalhes');
+  }
+});
+
+// Filtros da lista: busca por texto e seleção de tipo
+const buscaInput = document.getElementById('buscaPokemon');
+// Espera o usuário parar de digitar (300 ms) antes de buscar, para não disparar uma busca por letra
+let esperaDigitacao = null;
+if (buscaInput) {
+  buscaInput.addEventListener('input', () => {
+    clearTimeout(esperaDigitacao);
+    esperaDigitacao = setTimeout(() => {
+      limiteBusca = POKEMONS_PER_PAGE;
+      renderList();
+    }, 300);
+  });
+}
+
+const filtroTipoSelect = document.getElementById('filtroTipo');
+if (filtroTipoSelect) {
+  filtroTipoSelect.addEventListener('change', () => {
+    limiteBusca = POKEMONS_PER_PAGE;
+    renderList();
+  });
+}
+
+
+const filtroGeracaoSelect = document.getElementById('filtroGeracao');
+if (filtroGeracaoSelect) {
+  filtroGeracaoSelect.addEventListener('change', () => {
+    limiteBusca = POKEMONS_PER_PAGE;
+    renderList();
+  });
+}
+
+// Mantém o treinador logado ao recarregar a página (F5)
+async function restaurarSessao() {
+  if (!db) return;
+  const { data } = await db.auth.getSession();
+  const user = data.session?.user;
+  if (!user) return;
+  await carregarFavoritosDaNuvem(user.id);
+  atualizarNomeUsuario(user.user_metadata?.nome_treinador || user.email.split('@')[0]);
+  showScreen('lista');
+}
+
+restaurarSessao();
