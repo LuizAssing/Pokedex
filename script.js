@@ -724,7 +724,7 @@ if (btnCarregarMais) {
 
   function atualizarNomeUsuario(nome) {
     document.querySelectorAll('.user-greet').forEach(el => {
-      el.textContent = `Olá, ${nome}`;
+      el.textContent = nome ? `Olá, ${nome}` : '';
     });
   }
 
