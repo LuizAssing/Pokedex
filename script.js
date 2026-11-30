@@ -234,11 +234,15 @@ function combinaComTermo(p, termo) {
 }
 
 // Procura na Pokédex inteira (índice completo da API), não só no que já foi carregado
-async function buscarNaPokedexInteira(termo, tipo) {
+async function buscarNaPokedexInteira(termo, tipo, geracao) {
   let candidatos = await carregarIndice();
   if (tipo) {
     const idsDoTipo = await carregarIdsDoTipo(tipo);
     candidatos = candidatos.filter(p => idsDoTipo.has(p.id));
+  }
+  if (geracao) {
+    const idsDaGeracao = await carregarIdsDaGeracao(geracao);
+    candidatos = candidatos.filter(p => idsDaGeracao.has(p.id));
   }
   candidatos = candidatos.filter(p => combinaComTermo(p, termo));
 
@@ -290,7 +294,7 @@ function desenharCards(lista) {
 
 async function renderList() {
     const { termo, tipo, geracao } = lerFiltros();
-    const filtrando = Boolean(termo || tipo || geracao);
+  const filtrando = Boolean(termo || tipo || geracao);
   if (!filtrando) {
     buscaToken++;
     desenharCards(pokemons);
