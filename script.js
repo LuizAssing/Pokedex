@@ -289,9 +289,8 @@ function desenharCards(lista) {
 }
 
 async function renderList() {
-  const { termo, tipo } = lerFiltros();
-  const filtrando = Boolean(termo || tipo);
-
+    const { termo, tipo, geracao } = lerFiltros();
+    const filtrando = Boolean(termo || tipo || geracao);
   if (!filtrando) {
     buscaToken++;
     desenharCards(pokemons);
@@ -702,7 +701,8 @@ if (btnCarregarMais) {
       campoNomeWrap.hidden = true;
       document.getElementById('loginTitle').textContent = 'Olá, treinador';
       document.getElementById('loginSub').textContent = 'Entre para acessar seus favoritos.';
-      btnAcaoPrincipal.textContent = 'Entrar';
+      document.getElementById('loginTitle').textContent = 'Entrar';
+      document.getElementById('loginSub').textContent = 'Seus favoritos ficam salvos na conta e aparecem em qualquer navegador.';
       btnAlternarModo.innerHTML = 'Não tem conta? <b>Criar conta</b>';
     } else {
       tabCriarConta.classList.add('on');
