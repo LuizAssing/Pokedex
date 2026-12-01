@@ -22,7 +22,7 @@ Projeto da Entrega Final do PM4. É uma Pokédex feita com HTML, CSS e JavaScrip
    ```
    git clone https://github.com/LuizAssing/Pokedex.git
    ```
-2. Abra o arquivo `pokedex.html` no navegador. Também dá para usar a extensão Live Server do VS Code.
+2. Abra o arquivo `index.html` no navegador. Também dá para usar a extensão Live Server do VS Code.
 
 É preciso estar conectado à internet, porque os dados vêm da PokéAPI e o login usa o Supabase.
 
@@ -37,7 +37,7 @@ Projeto da Entrega Final do PM4. É uma Pokédex feita com HTML, CSS e JavaScrip
 ## Estrutura
 
 ```
-pokedex.html   telas: login, lista, detalhes e favoritos
+index.html     telas: login, lista, detalhes e favoritos
 style.css      estilos e responsividade
 script.js      consumo da API, filtros, favoritos e login
 ```
