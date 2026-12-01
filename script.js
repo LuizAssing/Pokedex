@@ -386,8 +386,8 @@ async function renderFavorites() {
 const MAIOR_STATUS_POSSIVEL = 255;
 const URL_ARTE_OFICIAL = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork';
 
-// A PokéAPI não tem textos em português, então usamos espanhol e, se faltar, inglês
-const IDIOMAS_DESCRICAO = ['es', 'en'];
+// A PokéAPI não tem textos em português: pegamos o inglês (ou espanhol, se faltar) e traduzimos
+const IDIOMAS_DESCRICAO = ['en', 'es'];
 
 const REGIOES_POR_GERACAO = {
   'generation-i': '1ª geração · Kanto',
@@ -515,25 +515,68 @@ function renderEvolucoes(cadeia, idAtual) {
     .join('');
 }
 
+// Traduz um texto para português com a API gratuita MyMemory (guarda o resultado no navegador)
+async function traduzirParaPortugues(texto, idiomaOrigem) {
+  const chave = `traducao:${idiomaOrigem}:${texto}`;
+  try {
+    const salvo = localStorage.getItem(chave);
+    if (salvo) return salvo;
+  } catch (erro) { /* sem localStorage, segue sem cache */ }
+
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(texto)}&langpair=${idiomaOrigem}|pt-BR`;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Falha na tradução');
+  const data = await response.json();
+  const traducao = data.responseData?.translatedText;
+  if (data.responseStatus !== 200 || !traducao) throw new Error('Falha na tradução');
+
+  try { localStorage.setItem(chave, traducao); } catch (erro) { /* ignora */ }
+  return traducao;
+}
+
+// Pega o texto do jogo mais recente no primeiro idioma disponível
+function primeiroNoIdioma(lista) {
+  for (const idioma of IDIOMAS_DESCRICAO) {
+    const textos = lista.filter(item => item.language.name === idioma);
+    if (textos.length) return textos[textos.length - 1];
+  }
+  return null;
+}
+
+async function traduzirEspecie(id, genero, descricao) {
+  const descricaoEl = document.getElementById('detailDescricao');
+  const [categoria, texto] = await Promise.allSettled([
+    genero ? traduzirParaPortugues(genero.genus, genero.language.name) : Promise.reject(),
+    descricao ? traduzirParaPortugues(descricaoEl.textContent, descricao.language.name) : Promise.reject(),
+  ]);
+  // o usuário pode ter trocado de Pokémon enquanto a tradução chegava
+  if (currentDetailId !== id) return;
+
+  if (categoria.status === 'fulfilled') {
+    document.getElementById('detailCategoria').textContent = categoria.value;
+  }
+  if (texto.status === 'fulfilled') {
+    descricaoEl.textContent = texto.value;
+    document.getElementById('detailFonte').textContent =
+      `Texto oficial de Pokémon ${formatarNome(descricao.version.name)}, traduzido automaticamente para o português.`;
+  }
+}
+
 function renderEspecie(especie) {
-  const genero = especie.genera.find(g => IDIOMAS_DESCRICAO.includes(g.language.name));
+  const genero = primeiroNoIdioma(especie.genera);
   document.getElementById('detailCategoria').textContent = genero ? genero.genus : '';
 
   // pega a descrição do jogo mais recente no primeiro idioma disponível
-  let descricao = null;
-  for (const idioma of IDIOMAS_DESCRICAO) {
-    const textos = especie.flavor_text_entries.filter(f => f.language.name === idioma);
-    if (textos.length) {
-      descricao = textos[textos.length - 1];
-      break;
-    }
-  }
+  const descricao = primeiroNoIdioma(especie.flavor_text_entries);
   document.getElementById('detailDescricao').textContent = descricao
     ? descricao.flavor_text.replace(/[\n\f\u00ad]/g, ' ')
     : 'Sem descrição disponível.';
   document.getElementById('detailFonte').textContent = descricao
     ? `Texto oficial de Pokémon ${formatarNome(descricao.version.name)} (${descricao.language.name === 'es' ? 'espanhol' : 'inglês'}).`
     : '';
+
+  // mostra o original na hora e troca pela tradução quando ela chegar
+  traduzirEspecie(currentDetailId, genero, descricao);
 
   document.getElementById('detailGeracao').textContent = REGIOES_POR_GERACAO[especie.generation.name] || especie.generation.name;
   document.getElementById('detailHabitat').textContent = especie.habitat ? (NOMES_HABITAT[especie.habitat.name] || especie.habitat.name) : 'Não informado';
