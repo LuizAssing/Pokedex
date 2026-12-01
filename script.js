@@ -557,8 +557,6 @@ async function traduzirEspecie(id, genero, descricao) {
   }
   if (texto.status === 'fulfilled') {
     descricaoEl.textContent = texto.value;
-    document.getElementById('detailFonte').textContent =
-      `Texto oficial de Pokémon ${formatarNome(descricao.version.name)}, traduzido automaticamente para o português.`;
   }
 }
 
@@ -572,7 +570,7 @@ function renderEspecie(especie) {
     ? descricao.flavor_text.replace(/[\n\f\u00ad]/g, ' ')
     : 'Sem descrição disponível.';
   document.getElementById('detailFonte').textContent = descricao
-    ? `Texto oficial de Pokémon ${formatarNome(descricao.version.name)} (${descricao.language.name === 'es' ? 'espanhol' : 'inglês'}).`
+    ? `Texto oficial de Pokémon ${formatarNome(descricao.version.name)}.`
     : '';
 
   // mostra o original na hora e troca pela tradução quando ela chegar
