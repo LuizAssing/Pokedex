@@ -553,7 +553,8 @@ async function traduzirEspecie(id, genero, descricao) {
   if (currentDetailId !== id) return;
 
   if (categoria.status === 'fulfilled') {
-    document.getElementById('detailCategoria').textContent = categoria.value;
+    // "Pokémon semente" -> "Pokémon Semente", como aparece nos jogos
+    document.getElementById('detailCategoria').textContent = categoria.value.split(' ').map(capitalize).join(' ');
   }
   if (texto.status === 'fulfilled') {
     descricaoEl.textContent = texto.value;
@@ -569,9 +570,6 @@ function renderEspecie(especie) {
   document.getElementById('detailDescricao').textContent = descricao
     ? descricao.flavor_text.replace(/[\n\f\u00ad]/g, ' ')
     : 'Sem descrição disponível.';
-  document.getElementById('detailFonte').textContent = descricao
-    ? `Texto oficial de Pokémon ${formatarNome(descricao.version.name)}.`
-    : '';
 
   // mostra o original na hora e troca pela tradução quando ela chegar
   traduzirEspecie(currentDetailId, genero, descricao);
@@ -596,7 +594,7 @@ function renderEspecie(especie) {
 }
 
 function limparDadosEspecie() {
-  ['detailCategoria', 'detailDescricao', 'detailFonte', 'detailGeracao', 'detailHabitat',
+  ['detailCategoria', 'detailDescricao', 'detailGeracao', 'detailHabitat',
     'detailCaptura', 'detailGenero', 'detailRaridade', 'detailFraquezas', 'detailResistencias',
     'detailImunidades', 'detailEvolucoes'].forEach(id => {
     document.getElementById(id).textContent = '';

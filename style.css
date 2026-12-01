@@ -14,7 +14,6 @@
   --gold: #E3A21A;
   --ok: #2F7A45;
 
-  --mono: 'Nunito', system-ui, sans-serif;
   --sans: 'Nunito', system-ui, sans-serif;
 }
 
@@ -170,13 +169,13 @@ button {
   padding: 32px;
 }
 
-.toggle-pill {
+.login-abas {
   display: flex;
   border-bottom: 2px solid var(--line-soft);
   margin: -8px 0 24px;
 }
 
-.toggle-pill .opt {
+.login-abas .opt {
   flex: 1;
   text-align: center;
   padding: 10px 8px;
@@ -187,7 +186,7 @@ button {
   border-bottom: 2px solid transparent;
 }
 
-.toggle-pill .opt.on {
+.login-abas .opt.on {
   color: var(--ink);
   border-bottom-color: var(--red);
 }
@@ -266,8 +265,7 @@ input:focus {
   margin-top: 24px;
   background: var(--red);
   color: #fff;
-  border: 1px solid var(--line);
-  transition: transform .08s, box-shadow .08s;
+  border: none;
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -349,7 +347,6 @@ select.filter-chip:focus {
 .status-msg {
   padding: 40px 16px;
   text-align: center;
-  font-family: var(--mono);
   font-size: 14px;
   color: var(--ink-mid);
 }
@@ -368,11 +365,10 @@ select.filter-chip:focus {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 12px;
-  transition: transform .12s, box-shadow .12s;
 }
 
 .poke-card:hover {
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  border-color: var(--ink-soft);
 }
 
 .card-open {
@@ -425,7 +421,6 @@ select.filter-chip:focus {
 }
 
 .dex-no {
-  font-family: var(--mono);
   font-size: 13px;
   font-weight: 700;
   color: var(--ink-soft);
@@ -534,8 +529,7 @@ select.filter-chip:focus {
   object-fit: contain;
 }
 
-.eyebrow {
-  font-family: var(--mono);
+.detail-numero {
   font-size: 16px;
   font-weight: 700;
   color: var(--ink-soft);
@@ -631,7 +625,6 @@ h2 {
 .stat-val {
   width: 34px;
   text-align: right;
-  font-family: var(--mono);
   font-size: 13px;
   font-weight: 600;
 }
@@ -684,7 +677,6 @@ h2 {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--card);
-  font-family: var(--mono);
   font-size: 13px;
   font-weight: 600;
 }
@@ -696,7 +688,6 @@ h2 {
 
 .detail-hero figcaption {
   margin-top: 12px;
-  font-family: var(--mono);
   font-size: 13px;
   font-weight: 600;
   color: var(--ink-mid);
@@ -712,13 +703,8 @@ h2 {
   font-size: 15px;
   line-height: 1.55;
   background: var(--card);
-  border-left: 4px solid var(--red);
-}
-
-.detail-fonte {
-  margin: 8px 0 0;
-  font-size: 12px;
-  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
 }
 
 .raridade {
@@ -796,11 +782,10 @@ h2 {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 12px;
-  transition: transform .12s, box-shadow .12s;
 }
 
 .evo-item:hover {
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  border-color: var(--ink-soft);
 }
 
 .evo-item.atual {
@@ -880,11 +865,10 @@ h2 {
   border: 1px solid var(--line);
   border-radius: 12px;
   cursor: pointer;
-  transition: transform .12s, box-shadow .12s;
 }
 
 .fav-list-item:hover {
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  border-color: var(--ink-soft);
 }
 
 .fav-list-item img {
@@ -936,7 +920,6 @@ h2 {
 
 .fav-total {
   text-align: center;
-  font-family: var(--mono);
   font-size: 18px;
   font-weight: 600;
 }
@@ -951,7 +934,8 @@ h2 {
   grid-column: 1 / -1;
   padding: 32px 24px;
   text-align: center;
-  border: 2px dashed var(--line-soft);
+  background: var(--card);
+  border: 1px solid var(--line);
   border-radius: 12px;
 }
 
@@ -983,7 +967,8 @@ h2 {
 .feedback-msg {
   padding: 10px 12px;
   margin-bottom: 8px;
-  border-left: 4px solid;
+  border: 1px solid;
+  border-radius: 8px;
   font-size: 14px;
   font-weight: 500;
 }
